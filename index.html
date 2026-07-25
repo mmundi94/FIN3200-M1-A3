@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NorthBridge Economic Impact Simulator — Practice Activity</title>
+<style>
+  :root{
+    --bg:#f2f6fc;
+    --panel:#ffffff;
+    --ink:#152238;
+    --muted:#586074;
+    --line:#dbe4f0;
+    --primary:#1d4ed8;
+    --primary-dark:#1740ad;
+    --primary-soft:#e7eefc;
+    --accent:#d97706;
+    --accent-soft:#fdf1df;
+    --ok:#15803d;
+    --ok-soft:#e7f4ec;
+    --danger:#b91c1c;
+    --danger-soft:#fbe9e9;
+    --shadow:0 12px 32px rgba(21,34,56,.10);
+    --radius:16px;
+    --head:"Trebuchet MS","Segoe UI",Verdana,sans-serif;
+    --sans:Verdana,"Segoe UI",Tahoma,Geneva,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:var(--sans);color:var(--ink);line-height:1.65;font-size:16px;-webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(900px 460px at 0% -6%, #e4edfb 0%, rgba(228,237,251,0) 60%),
+      radial-gradient(820px 420px at 108% 0%, #fbeed8 0%, rgba(251,238,216,0) 55%),
+      var(--bg);
+    padding:28px 16px 64px;
+  }
+  .wrap{max-width:840px;margin:0 auto}
+
+  .masthead{margin-bottom:18px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--head);font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--primary);background:var(--primary-soft);padding:6px 12px;border-radius:999px}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+  h1.title{font-family:var(--head);font-size:29px;line-height:1.16;margin:14px 0 8px;font-weight:700;letter-spacing:-.01em}
+  .subtitle{color:var(--muted);font-size:15px;margin:0;max-width:66ch}
+  .brandline{margin-top:10px;font-size:12.5px;color:var(--muted);font-weight:700}
+
+  .progress-shell{margin:22px 0 8px}
+  .progress-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .progress-meta .step{font-family:var(--head);font-weight:700;font-size:13.5px}
+  .progress-meta .pct{font-size:12px;color:var(--muted);font-family:var(--mono)}
+  .track{height:11px;background:#dde5f1;border-radius:999px;overflow:hidden}
+  .bar{height:100%;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:999px;transition:width .35s ease}
+  .pips{display:flex;gap:6px;margin-top:10px}
+  .pip{flex:1;height:6px;border-radius:999px;background:#dde5f1}
+  .pip.done{background:var(--primary)}
+  .pip.current{background:var(--accent)}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px;margin-top:16px}
+  .scenario-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px}
+  .badge{flex:0 0 auto;width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:var(--primary);color:#fff;font-weight:800;font-size:16px;font-family:var(--head)}
+  .badge.final{background:var(--accent)}
+  .scenario-head h2{margin:0;font-family:var(--head);font-size:20px;font-weight:700}
+  .scenario-head .tag{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+
+  .situation{background:var(--primary-soft);border:1px solid #cfdcf8;border-left:4px solid var(--primary);border-radius:12px;padding:15px 16px;font-size:15.5px;margin-bottom:22px}
+
+  fieldset{border:none;margin:0 0 22px;padding:0}
+  legend{font-family:var(--head);font-weight:700;font-size:15.5px;padding:0;margin-bottom:12px;display:flex;gap:8px;align-items:baseline}
+  legend .qn{font-family:var(--mono);font-size:12px;color:#fff;background:var(--primary);border-radius:6px;padding:2px 7px;font-weight:700;flex:0 0 auto}
+  .options{display:grid;gap:11px}
+  .opt{display:flex;align-items:flex-start;gap:13px;border:1.5px solid var(--line);border-radius:12px;padding:14px 15px;cursor:pointer;background:#fff;transition:border-color .15s,background .15s,box-shadow .15s}
+  .opt:hover{border-color:#b7c6e2}
+  .opt input{margin:2px 0 0;width:20px;height:20px;accent-color:var(--primary);flex:0 0 auto}
+  .opt .opt-text{font-size:15.5px;line-height:1.5}
+  .opt:focus-within{box-shadow:0 0 0 3px rgba(29,78,216,.24);border-color:var(--primary)}
+  .opt.sel{border-color:var(--primary);background:var(--primary-soft)}
+
+  .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+  .btn{appearance:none;border:none;cursor:pointer;font-family:var(--head);font-weight:700;font-size:15px;padding:13px 22px;border-radius:12px;transition:transform .05s,background .15s,box-shadow .15s}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--primary);color:#fff}
+  .btn-primary:hover{background:var(--primary-dark)}
+  .btn-ghost{background:#fff;color:var(--primary);border:1.5px solid var(--primary)}
+  .btn-ghost:hover{background:var(--primary-soft)}
+  .btn-warn{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+  .btn-warn:hover{background:var(--accent-soft)}
+  .btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(29,78,216,.35)}
+
+  .feedback{margin-top:20px;display:none}
+  .feedback.show{display:block}
+  .fb-item{display:flex;gap:12px;align-items:flex-start;border-radius:12px;padding:13px 15px;margin-bottom:10px;font-size:14.5px;border:1px solid transparent}
+  .fb-item .mk{flex:0 0 auto;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;font-family:var(--mono)}
+  .fb-item.ok{background:var(--ok-soft);border-color:#bfe3cb}
+  .fb-item.ok .mk{background:var(--ok)}
+  .fb-item.no{background:var(--danger-soft);border-color:#f2c9c9}
+  .fb-item.no .mk{background:var(--danger)}
+  .fb-item .fb-label{font-family:var(--head);font-weight:700;display:block;margin-bottom:1px}
+  .fb-status{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+  .fb-item.ok .fb-status{color:var(--ok)}
+  .fb-item.no .fb-status{color:var(--danger)}
+  .fb-model{display:block;margin-top:6px;font-size:13.5px}
+  .fb-model strong{font-family:var(--head)}
+
+  .result-hero{text-align:center;padding:8px 0 4px}
+  .result-hero .big{font-size:44px;font-weight:800;font-family:var(--mono);letter-spacing:-.02em}
+  .result-hero .lbl{color:var(--muted);font-size:14px}
+  .rings{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:20px 0 6px}
+  .ring{flex:1 1 150px;max-width:210px;background:#f6f9fe;border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+  .ring .num{font-size:26px;font-weight:800;font-family:var(--mono)}
+  .ring .cap{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .summary{margin-top:20px}
+  .summary h3{font-family:var(--head);font-size:15px;margin:0 0 12px}
+  .cat{margin-bottom:14px}
+  .cat .crow{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px}
+  .cat .crow .cname{font-weight:700}
+  .cat .crow .cscore{font-family:var(--mono);color:var(--muted)}
+  .cat .cbar{height:10px;background:#e2e9f4;border-radius:999px;overflow:hidden}
+  .cat .cfill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--primary),var(--accent))}
+  .insight{background:var(--primary-soft);border:1px solid #cfdcf8;border-radius:12px;padding:14px 16px;margin-top:16px;font-size:14.5px}
+  .completion{background:#f6f9fe;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:16px;font-size:14.5px;color:#2a3852}
+
+  .review-item{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;background:#fff}
+  .review-item h4{margin:0 0 4px;font-family:var(--head);font-size:16px}
+  .review-item .rtag{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-bottom:10px}
+  .rblock{padding:11px 0;border-top:1px dashed #e5ecf6}
+  .rblock:first-of-type{border-top:none}
+  .rq{font-family:var(--head);font-weight:700;font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .verdict{font-family:var(--mono);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:6px;display:inline-flex;gap:5px;align-items:center}
+  .verdict.ok{background:var(--ok-soft);color:var(--ok)}
+  .verdict.no{background:var(--danger-soft);color:var(--danger)}
+  .rline{display:flex;gap:9px;align-items:flex-start;font-size:14px;margin-bottom:5px}
+  .rline .chip{flex:0 0 auto;font-family:var(--mono);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:6px;margin-top:2px}
+  .chip.your{background:#eef1f6;color:#3c4557}
+  .chip.key{background:var(--ok-soft);color:var(--ok)}
+
+  .overlay{position:fixed;inset:0;background:rgba(21,34,56,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .overlay.show{display:flex}
+  .modal{background:#fff;border-radius:16px;max-width:430px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .modal h3{margin:0 0 8px;font-family:var(--head);font-size:20px}
+  .modal p{margin:0 0 18px;color:var(--muted);font-size:14.5px}
+  .modal .actions{justify-content:flex-end}
+
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+  footer.tinyfoot{text-align:center;color:var(--muted);font-size:12px;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <span class="eyebrow"><span class="dot"></span>Practice Activity</span>
+    <h1 class="title">NorthBridge Economic Impact Simulator</h1>
+    <p class="subtitle">You're a business analyst at NorthBridge Manufacturing Inc. For each decision, identify the main economic effect of taxation, then choose the strongest business response. You can check your answer and move on either way — your first attempt is recorded in your results.</p>
+    <div class="brandline">FIN3200 · Section 4: Economic Impact of Taxation · Nexford University</div>
+  </header>
+
+  <div class="progress-shell" id="progressShell">
+    <div class="progress-meta">
+      <span class="step" id="stepText">Decision 1 of 5</span>
+      <span class="pct" id="pctText">0% complete</span>
+    </div>
+    <div class="track" role="progressbar" aria-label="Activity progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progBar">
+      <div class="bar" id="bar"></div>
+    </div>
+    <div class="pips" id="pips" aria-hidden="true"></div>
+  </div>
+
+  <main id="stage" aria-live="polite"></main>
+  <footer class="tinyfoot">Practice only — scenarios are illustrative and not tax or legal advice.</footer>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="mTitle" aria-describedby="mBody">
+  <div class="modal">
+    <h3 id="mTitle">Restart the activity?</h3>
+    <p id="mBody">This will clear all of your current answers and take you back to Decision 1. This cannot be undone.</p>
+    <div class="actions">
+      <button type="button" class="btn btn-ghost" id="mCancel">Keep my progress</button>
+      <button type="button" class="btn btn-warn" id="mConfirm">Yes, restart</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ---------------- Content ---------------- */
+var STEPS = [
+  {
+    tag:"Decision 1 · Equipment Investment",
+    heading:"An $8 million equipment purchase",
+    scenario:"NorthBridge is considering purchasing automated production equipment costing $8 million. The equipment would increase output, reduce production time, and improve quality. An investment incentive may reduce part of the tax cost.",
+    fields:[
+      { key:"impact", category:"impact", legend:"What is the main economic effect of this decision?",
+        options:[
+          "Higher consumer prices across all product lines.",
+          "Increased business investment and production capacity.",
+          "Reduced government revenue from the manufacturing sector.",
+          "Lower employment because the equipment is automated."
+        ],
+        answer:"Increased business investment and production capacity.",
+        ok:"Purchasing major equipment is business investment that raises production capacity — the primary economic effect here.",
+        no:"The main effect is increased business investment and production capacity. The scenario doesn't establish price rises, lost public revenue, or job cuts — it's about expanding capacity through investment." },
+      { key:"response", category:"incentive", legend:"What is the strongest business response?",
+        options:[
+          "Approve the purchase only because the incentive exists.",
+          "Reject the purchase because taxes still apply.",
+          "Approve the equipment only if expected operational gains and customer demand justify the investment, with the incentive treated as an additional benefit.",
+          "Assume the equipment will create value without reviewing demand."
+        ],
+        answer:"Approve the equipment only if expected operational gains and customer demand justify the investment, with the incentive treated as an additional benefit.",
+        ok:"Taxation may improve the financial outcome, but operational value and long-term demand remain essential. Treat the incentive as a bonus on an already-sound investment.",
+        no:"The incentive may improve the return, but it shouldn't be the only reason to buy — and taxes alone aren't a reason to reject. Approve only if operational gains and customer demand justify the equipment, with the incentive as an added benefit." }
+    ]
+  },
+  {
+    tag:"Decision 2 · Workforce Expansion",
+    heading:"Hiring 45 more employees",
+    scenario:"NorthBridge expects higher customer demand and is considering hiring 45 additional employees. The hiring decision will increase payroll-related tax obligations but will also increase production capacity.",
+    fields:[
+      { key:"impact", category:"impact", legend:"What is the main economic effect of this decision?",
+        options:[
+          "Higher employment and higher employer operating costs.",
+          "Lower consumer spending in the local economy.",
+          "Reduced production capacity due to added costs.",
+          "A decrease in government tax revenue."
+        ],
+        answer:"Higher employment and higher employer operating costs.",
+        ok:"Hiring raises employment and increases employer operating costs, including payroll-related taxes — while also adding capacity and household income to the wider economy.",
+        no:"The main effect is higher employment and higher employer operating costs. Hiring adds capacity and income rather than reducing spending, capacity, or public revenue." },
+      { key:"response", category:"decision", legend:"What is the strongest business response?",
+        options:[
+          "Hire the 45 employees immediately to meet demand before analyzing costs.",
+          "Avoid hiring because payroll-related taxes raise costs.",
+          "Estimate the full employment cost, including payroll-related taxes, and compare it with expected production and revenue growth.",
+          "Hire temporary workers only to eliminate all tax obligations."
+        ],
+        answer:"Estimate the full employment cost, including payroll-related taxes, and compare it with expected production and revenue growth.",
+        ok:"Employment creates business costs and wider benefits through job creation and household income. Compare the full employment cost with expected production and revenue growth.",
+        no:"Hiring shouldn't be rushed or rejected on tax cost alone. Estimate the full employment cost, including payroll-related taxes, and weigh it against expected production and revenue growth." }
+    ]
+  },
+  {
+    tag:"Decision 3 · Product Pricing",
+    heading:"A cost increase on one product line",
+    scenario:"A new tax increases NorthBridge's cost of producing one product line. Management is considering whether to raise prices.",
+    fields:[
+      { key:"impact", category:"impact", legend:"What is the main economic effect of this decision?",
+        options:[
+          "Increased government spending on the manufacturing sector.",
+          "Higher business costs may influence product prices and consumer purchasing decisions.",
+          "A permanent reduction in customer demand for all products.",
+          "Higher employment across the company."
+        ],
+        answer:"Higher business costs may influence product prices and consumer purchasing decisions.",
+        ok:"A tax that raises production cost can flow into pricing and affect what consumers buy — the central economic effect here.",
+        no:"The main effect is that higher business costs may influence prices and consumer purchasing. The scenario is about a cost increase on one product line, not employment, a demand collapse, or government spending." },
+      { key:"response", category:"decision", legend:"What is the strongest business response?",
+        options:[
+          "Pass the full tax increase to customers automatically.",
+          "Keep prices unchanged without reviewing profitability.",
+          "Evaluate the size of the cost increase, customer demand, competitor pricing, and profit margins before changing prices.",
+          "Stop selling the product immediately."
+        ],
+        answer:"Evaluate the size of the cost increase, customer demand, competitor pricing, and profit margins before changing prices.",
+        ok:"Taxes may influence pricing, but businesses still weigh market conditions. Review the cost increase, demand, competitor pricing, and margins before adjusting prices.",
+        no:"Don't pass the cost on automatically, freeze prices blindly, or drop the product outright. Evaluate the cost increase, customer demand, competitor pricing, and profit margins before changing prices." }
+    ]
+  },
+  {
+    tag:"Decision 4 · Regional Expansion",
+    heading:"Two warehouse locations",
+    scenario:"NorthBridge is comparing two locations for a new warehouse. Location A offers a regional development incentive but has weaker transport access. Location B offers no incentive but has stronger infrastructure, better customer access, and lower delivery times.",
+    fields:[
+      { key:"impact", category:"impact", legend:"What is the main economic effect of this decision?",
+        options:[
+          "Location incentives always reduce total operating costs.",
+          "Tax incentives may influence location decisions, while infrastructure also supports long-term performance.",
+          "Infrastructure has no effect on business performance.",
+          "Government revenue is the only factor in location choices."
+        ],
+        answer:"Tax incentives may influence location decisions, while infrastructure also supports long-term performance.",
+        ok:"Incentives can pull a location decision one way, but infrastructure quality shapes long-term performance — both matter here.",
+        no:"The main effect is that incentives may influence location choice while infrastructure also supports long-term performance. Incentives don't guarantee lower total cost, and infrastructure clearly does affect performance." },
+      { key:"response", category:"incentive", legend:"What is the strongest business response?",
+        options:[
+          "Choose Location A because it offers a regional development incentive.",
+          "Choose Location B only because it has no tax incentive to manage.",
+          "Compare the total operational and financial value of both locations rather than selecting the location with the incentive automatically.",
+          "Delay the warehouse decision until both locations offer incentives."
+        ],
+        answer:"Compare the total operational and financial value of both locations rather than selecting the location with the incentive automatically.",
+        ok:"Public infrastructure and tax policy both affect performance. Compare the full operational and financial value of each location instead of defaulting to the incentive.",
+        no:"Don't pick a location on the incentive alone — or reject one just to avoid managing an incentive. Compare the total operational and financial value of both locations, including infrastructure and delivery times." }
+    ]
+  },
+  {
+    tag:"Decision 5 · Government Revenue",
+    heading:"A proposed business tax increase",
+    scenario:"A state proposes a moderate increase in business tax revenue to improve roads, workforce training, and emergency services used by local companies.",
+    fields:[
+      { key:"impact", category:"impact", legend:"What is the main economic effect of this decision?",
+        options:[
+          "Lower operating costs for all local businesses.",
+          "Higher business tax costs combined with potential improvements in public services and infrastructure.",
+          "An immediate increase in consumer spending.",
+          "A reduction in workforce availability."
+        ],
+        answer:"Higher business tax costs combined with potential improvements in public services and infrastructure.",
+        ok:"The proposal raises business tax cost while potentially improving infrastructure and workforce services — a cost paired with public-service value.",
+        no:"The main effect is higher business tax cost combined with potential public-service and infrastructure improvements. It doesn't lower operating costs or directly change consumer spending or workforce supply." },
+      { key:"response", category:"decision", legend:"What is the strongest business response?",
+        options:[
+          "Oppose the increase solely because it raises business tax costs.",
+          "Support the increase without considering the cost to NorthBridge.",
+          "Assess the additional tax cost against the value of improved transport, workforce capability, and operating conditions.",
+          "Relocate to avoid the proposed tax increase entirely."
+        ],
+        answer:"Assess the additional tax cost against the value of improved transport, workforce capability, and operating conditions.",
+        ok:"Taxation creates costs while funding services that support economic activity. Weigh the added tax cost against improvements to transport, workforce capability, and operating conditions.",
+        no:"Don't react to cost or benefit alone, or jump to relocating. Assess the additional tax cost against the value of improved transport, workforce capability, and operating conditions." }
+    ]
+  },
+  {
+    tag:"Final Decision · Putting It Together",
+    heading:"A new facility with expiring incentives",
+    isFinal:true,
+    scenario:"NorthBridge is considering a new production facility. The location offers an employment incentive and a regional development incentive. It also has strong demand, suitable infrastructure, and an available workforce. However, the incentives will expire after three years.",
+    fields:[
+      { key:"response", category:"incentive", legend:"Which recommendation is strongest?",
+        options:[
+          "Proceed because the two incentives make the location worthwhile on their own.",
+          "Proceed only if the facility remains financially and operationally viable after the incentives expire.",
+          "Reject the facility because the incentives expire after three years.",
+          "Delay the decision until the incentives are made permanent."
+        ],
+        answer:"Proceed only if the facility remains financially and operationally viable after the incentives expire.",
+        ok:"Incentives can improve early financial performance, but sustainable growth depends on demand, productivity, infrastructure, workforce availability, and long-term strategy. Proceed only if the facility remains viable after the incentives expire.",
+        no:"Temporary incentives shouldn't be the only reason to proceed or to reject a strong location. Because demand, infrastructure, and workforce are strong, proceed only if the facility stays financially and operationally viable after the incentives end." }
+    ]
+  }
+];
+
+var CAT_LABEL = {
+  impact:"Economic impact identification",
+  decision:"Business decision quality",
+  incentive:"Incentive evaluation"
+};
+var CAT_SHORT = { impact:"economic impact identification", decision:"business decision quality", incentive:"incentive evaluation" };
+
+/* ---------------- State ---------------- */
+var state={};
+function resetState(){ state={ idx:0, firstAttempt:[], completed:[], responses:[] }; }
+
+var stage=document.getElementById("stage");
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function cssEsc(v){ return String(v).replace(/"/g,'\\"'); }
+
+/* ---------------- Progress ---------------- */
+function buildPips(){ var p=document.getElementById("pips");p.innerHTML="";for(var i=0;i<STEPS.length;i++){var d=document.createElement("div");d.className="pip";p.appendChild(d);} }
+function stepLabel(i){ return STEPS[i].isFinal?"Final Decision":("Decision "+(i+1)+" of 5"); }
+function updateProgress(){
+  var total=STEPS.length, done=state.completed.filter(Boolean).length, pct=Math.round(done/total*100);
+  document.getElementById("stepText").textContent=stepLabel(Math.min(state.idx,total-1));
+  document.getElementById("pctText").textContent=pct+"% complete";
+  document.getElementById("bar").style.width=pct+"%";
+  document.getElementById("progBar").setAttribute("aria-valuenow",pct);
+  var pips=document.getElementById("pips").children;
+  for(var i=0;i<pips.length;i++){ pips[i].className="pip"+(state.completed[i]?" done":(i===state.idx?" current":"")); }
+}
+function showProgress(v){ document.getElementById("progressShell").style.display=v?"block":"none"; }
+
+/* ---------------- Render step ---------------- */
+function renderStep(){
+  var i=state.idx, st=STEPS[i];
+  showProgress(true); updateProgress();
+  var html='<section class="card" aria-labelledby="sch">';
+  html+='<div class="scenario-head"><div class="badge'+(st.isFinal?" final":"")+'">'+(st.isFinal?"★":(i+1))+'</div>';
+  html+='<div><div class="tag">'+esc(st.tag)+'</div><h2 id="sch">'+esc(st.heading)+'</h2></div></div>';
+  html+='<div class="situation">'+esc(st.scenario)+'</div>';
+  html+='<form id="stForm" novalidate>';
+  st.fields.forEach(function(fld,fi){
+    html+='<fieldset><legend><span class="qn">Q'+(fi+1)+'</span><span>'+esc(fld.legend)+'</span></legend>';
+    html+='<div class="options" role="radiogroup" aria-label="'+esc(fld.legend)+'">';
+    fld.options.forEach(function(opt,oi){
+      var id=fld.key+"_"+oi;
+      html+='<label class="opt" for="'+id+'"><input type="radio" id="'+id+'" name="'+fld.key+'" value="'+esc(opt)+'">'+
+            '<span class="opt-text">'+esc(opt)+'</span></label>';
+    });
+    html+='</div></fieldset>';
+  });
+  html+='<div class="actions">';
+  html+='<button type="submit" class="btn btn-primary" id="checkBtn">Check decision</button>';
+  html+='<button type="button" class="btn btn-ghost" id="continueBtn" style="display:none">'+(st.isFinal?"See results":"Next decision")+'</button>';
+  html+='</div></form>';
+  html+='<div class="feedback" id="feedback" role="status" aria-live="polite"></div>';
+  html+='</section>';
+  stage.innerHTML=html;
+
+  if(state.responses[i]){
+    st.fields.forEach(function(fld){
+      var v=state.responses[i][fld.key];
+      if(v!=null){ var el=stage.querySelector('input[name="'+fld.key+'"][value="'+cssEsc(v)+'"]'); if(el){el.checked=true;el.closest(".opt").classList.add("sel");} }
+    });
+    // if already completed, re-show feedback + continue
+    renderFeedbackFromState(st,i);
+    document.getElementById("continueBtn").style.display="inline-block";
+    document.getElementById("checkBtn").textContent="Re-check";
+  }
+  wireStep(st);
+}
+
+function wireStep(st){
+  stage.querySelectorAll(".opt input").forEach(function(inp){
+    inp.addEventListener("change",function(){ stage.querySelectorAll('input[name="'+inp.name+'"]').forEach(function(x){x.closest(".opt").classList.toggle("sel",x.checked);}); });
+  });
+  document.getElementById("stForm").addEventListener("submit",function(e){ e.preventDefault(); checkStep(st); });
+  document.getElementById("continueBtn").addEventListener("click",function(){
+    state.idx++;
+    if(state.idx>=STEPS.length){ renderResults(); }
+    else { renderStep(); window.scrollTo({top:0,behavior:"smooth"}); }
+  });
+}
+
+/* ---------------- Check (non-blocking) ---------------- */
+function checkStep(st){
+  var i=state.idx, results=[], firstTime=(state.firstAttempt[i]===undefined), firstRecord={}, resp={};
+  st.fields.forEach(function(fld){
+    var sel=stage.querySelector('input[name="'+fld.key+'"]:checked');
+    var val=sel?sel.value:null;
+    resp[fld.key]=val;
+    var correct=(val===fld.answer);
+    firstRecord[fld.key]={category:fld.category,correct:correct};
+    results.push({fld:fld,answered:val!==null,correct:correct});
+  });
+  state.responses[i]=resp;
+  if(firstTime){ state.firstAttempt[i]=firstRecord; }   // score locked to first attempt
+  state.completed[i]=true;
+  renderFeedback(results);
+  var cb=document.getElementById("checkBtn"); cb.textContent="Re-check";
+  var kb=document.getElementById("continueBtn"); kb.style.display="inline-block"; kb.focus();
+  updateProgress();
+}
+
+function renderFeedback(results){
+  var fb=document.getElementById("feedback"), html="";
+  results.forEach(function(r){
+    var cls=r.correct?"ok":"no", mark=r.correct?"✓":"✕";
+    var word=r.correct?"Correct":(r.answered?"Incorrect":"Not answered");
+    var title=r.fld.category==="impact"?"Economic effect":(r.fld.category==="incentive"?"Incentive-based decision":"Business response");
+    var msg=r.correct?r.fld.ok:r.fld.no;
+    if(!r.answered){ msg="No option was selected, so this is recorded as incorrect. "+r.fld.no; }
+    html+='<div class="fb-item '+cls+'"><span class="mk" aria-hidden="true">'+mark+'</span>'+
+          '<div><span class="fb-label">'+title+' <span class="fb-status">'+word+'</span></span>'+esc(msg);
+    if(!r.correct){ html+='<span class="fb-model"><strong>Model answer:</strong> '+esc(r.fld.answer)+'</span>'; }
+    html+='</div></div>';
+  });
+  fb.innerHTML=html; fb.classList.add("show");
+}
+function renderFeedbackFromState(st,i){
+  var results=st.fields.map(function(fld){
+    var val=state.responses[i]?state.responses[i][fld.key]:null;
+    return {fld:fld,answered:val!==null,correct:val===fld.answer};
+  });
+  renderFeedback(results);
+}
+
+/* ---------------- Results ---------------- */
+function renderResults(){
+  showProgress(false);
+  var cats={impact:[0,0],decision:[0,0],incentive:[0,0]}, totalQ=0, totalCorrect=0;
+  for(var s=0;s<STEPS.length;s++){
+    var r=state.firstAttempt[s]||{};
+    for(var k in r){ if(!r.hasOwnProperty(k))continue;
+      var c=r[k].category; cats[c][1]++; totalQ++;
+      if(r[k].correct){ cats[c][0]++; totalCorrect++; } }
+  }
+  var acc=Math.round(totalCorrect/totalQ*100);
+  var pcts={};
+  ["impact","decision","incentive"].forEach(function(c){ pcts[c]=cats[c][1]?Math.round(cats[c][0]/cats[c][1]*100):0; });
+  var order=["impact","decision","incentive"];
+  var strongest=order[0], weakest=order[0];
+  order.forEach(function(c){ if(pcts[c]>pcts[strongest])strongest=c; if(pcts[c]<pcts[weakest])weakest=c; });
+
+  var html='<section class="card">';
+  html+='<div class="result-hero"><div class="big">'+totalCorrect+'/'+totalQ+'</div>'+
+        '<div class="lbl">questions correct on your first attempt</div></div>';
+  html+='<div class="rings">';
+  html+='<div class="ring"><div class="num">'+acc+'%</div><div class="cap">First-try accuracy</div></div>';
+  html+='<div class="ring"><div class="num">'+STEPS.length+'</div><div class="cap">Decisions completed</div></div>';
+  html+='<div class="ring"><div class="num">'+totalCorrect+'</div><div class="cap">Correct responses</div></div>';
+  html+='</div>';
+
+  html+='<div class="summary"><h3>Performance summary</h3>';
+  order.forEach(function(c){
+    var got=cats[c][0],tot=cats[c][1]||1,pct=Math.round(got/tot*100);
+    html+='<div class="cat"><div class="crow"><span class="cname">'+esc(CAT_LABEL[c])+'</span>'+
+          '<span class="cscore">'+got+' / '+cats[c][1]+' correct</span></div>'+
+          '<div class="cbar"><div class="cfill" style="width:'+pct+'%"></div></div></div>';
+  });
+  html+='</div>';
+
+  var insight;
+  if(pcts[strongest]===pcts[weakest]){
+    insight="Your results were even across economic impact identification, business decision quality, and incentive evaluation — a balanced performance.";
+  } else {
+    insight="Your strongest area was <strong>"+CAT_SHORT[strongest]+"</strong>. The area needing more review is <strong>"+CAT_SHORT[weakest]+"</strong>.";
+  }
+  html+='<div class="insight">'+insight+'</div>';
+
+  html+='<div class="completion">You completed the NorthBridge Economic Impact Simulator. Strong business decisions consider how taxation affects investment, employment, pricing, public services, and long-term performance.</div>';
+
+  html+='<div class="actions" style="margin-top:22px">';
+  html+='<button type="button" class="btn btn-primary" id="reviewBtn">Review decisions</button>';
+  html+='<button type="button" class="btn btn-warn" id="restartBtn">Restart activity</button>';
+  html+='</div></section>';
+
+  stage.innerHTML=html;
+  document.getElementById("reviewBtn").addEventListener("click",renderReview);
+  document.getElementById("restartBtn").addEventListener("click",openRestart);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ---------------- Review (responses preserved) ---------------- */
+function renderReview(){
+  var html='<section class="card">';
+  html+='<div class="scenario-head"><div class="badge">✓</div><div><div class="tag">Your answers</div><h2>Review decisions</h2></div></div>';
+  html+='<p style="color:var(--muted);font-size:14.5px;margin:0 0 16px">Your selected responses are shown next to the model answer, with a mark for whether your first attempt was correct.</p>';
+  STEPS.forEach(function(st,i){
+    html+='<div class="review-item"><div class="rtag">'+esc(st.tag)+'</div><h4>'+esc(st.heading)+'</h4>';
+    st.fields.forEach(function(fld){
+      var your=(state.responses[i]&&state.responses[i][fld.key])||"— (no answer)";
+      var wasCorrect=(state.responses[i]&&state.responses[i][fld.key]===fld.answer);
+      var qlabel=fld.category==="impact"?"Economic effect":(fld.category==="incentive"?"Incentive-based decision":"Business response");
+      var vcls=wasCorrect?"ok":"no", vmk=wasCorrect?"✓":"✕", vtxt=wasCorrect?"Correct":"Incorrect";
+      html+='<div class="rblock"><div class="rq"><span>'+esc(qlabel)+'</span><span class="verdict '+vcls+'"><span aria-hidden="true">'+vmk+'</span>'+vtxt+'</span></div>';
+      html+='<div class="rline"><span class="chip your">Your answer</span><span>'+esc(your)+'</span></div>';
+      html+='<div class="rline"><span class="chip key">Model answer</span><span>'+esc(fld.answer)+'</span></div>';
+      html+='</div>';
+    });
+    html+='</div>';
+  });
+  html+='<div class="actions"><button type="button" class="btn btn-primary" id="backResults">Back to results</button>'+
+        '<button type="button" class="btn btn-warn" id="restartBtn2">Restart activity</button></div></section>';
+  stage.innerHTML=html;
+  document.getElementById("backResults").addEventListener("click",renderResults);
+  document.getElementById("restartBtn2").addEventListener("click",openRestart);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ---------------- Restart modal ---------------- */
+var overlay=document.getElementById("overlay"), lastFocus=null;
+function openRestart(){ lastFocus=document.activeElement; overlay.classList.add("show"); document.getElementById("mCancel").focus(); document.addEventListener("keydown",escClose); }
+function closeRestart(){ overlay.classList.remove("show"); document.removeEventListener("keydown",escClose); if(lastFocus&&lastFocus.focus)lastFocus.focus(); }
+function escClose(e){ if(e.key==="Escape")closeRestart(); }
+document.getElementById("mCancel").addEventListener("click",closeRestart);
+overlay.addEventListener("click",function(e){ if(e.target===overlay)closeRestart(); });
+document.getElementById("mConfirm").addEventListener("click",function(){
+  overlay.classList.remove("show"); document.removeEventListener("keydown",escClose);
+  resetState(); buildPips(); renderStep(); window.scrollTo({top:0,behavior:"smooth"});
+});
+
+/* ---------------- Init ---------------- */
+resetState(); buildPips(); renderStep();
+</script>
+</body>
+</html>
